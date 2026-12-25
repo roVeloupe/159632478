@@ -47,8 +47,10 @@ int main() {
     printf("ipsec service ok remote=%d alive=%d\n", (int)AIBinder_isRemote(g_ipsec), (int)AIBinder_isAlive(g_ipsec));
 
     AIBinder_Class* cls = AIBinder_Class_define("df.token", tok_create, tok_destroy, tok_transact);
-    g_token = AIBinder_new(cls, NULL);
-    if (!g_token) { printf("ERR token\n"); return 1; }
+    AIBinder* dummy = AIBinder_new(cls, NULL);
+    if (!dummy) { printf("ERR token\n"); return 1; }
+    AIBinder_associateClass(g_ipsec, cls);
+    g_token = dummy;
 
     AParcel *in = NULL, *out = NULL;
 
