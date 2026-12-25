@@ -49,7 +49,8 @@ int main() {
     AIBinder_Class* cls = AIBinder_Class_define("df.token", tok_create, tok_destroy, tok_transact);
     AIBinder* dummy = AIBinder_new(cls, NULL);
     if (!dummy) { printf("ERR token\n"); return 1; }
-    AIBinder_associateClass(g_ipsec, cls);
+    binder_status_t as = AIBinder_associateClass(g_ipsec, cls);
+    printf("cls=%p assoc=%d getcls=%p\n", (void*)cls, (int)as, (void*)AIBinder_getClass(g_ipsec));
     g_token = dummy;
 
     AParcel *in = NULL, *out = NULL;
