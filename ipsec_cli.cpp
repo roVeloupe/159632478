@@ -35,6 +35,7 @@ static binder_status_t tok_transact(AIBinder*, transaction_code_t, const AParcel
 }
 
 static bool str_alloc(void* strp, int32_t req, char** buf) {
+    if (req < 0) { *buf = NULL; *(char**)strp = NULL; return true; }
     char* b = (char*)calloc(1, (size_t)req + 1);
     *buf = b;
     *(char**)strp = b;
@@ -49,6 +50,7 @@ static int32_t rd_i32(AParcel* p, const char* tag) {
 }
 
 int main() {
+    setvbuf(stdout, NULL, _IONBF, 0);
     g_ipsec = get_service("ipsec");
     if (!g_ipsec) { printf("ERR no ipsec service\n"); return 1; }
     printf("ipsec service ok remote=%d alive=%d\n", (int)AIBinder_isRemote(g_ipsec), (int)AIBinder_isAlive(g_ipsec));
