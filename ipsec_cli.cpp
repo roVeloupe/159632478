@@ -34,6 +34,14 @@ static binder_status_t tok_transact(AIBinder*, transaction_code_t, const AParcel
     return STATUS_OK;
 }
 
+static bool str_alloc(void* strp, int32_t req, char** buf, int32_t* len) {
+    char* b = (char*)calloc(1, (size_t)req + 1);
+    *buf = b;
+    *len = req;
+    *(char**)strp = b;
+    return true;
+}
+
 static int32_t rd_i32(AParcel* p, const char* tag) {
     int32_t v = -12345;
     AParcel_readInt32(p, &v);
@@ -69,7 +77,12 @@ int main() {
     int32_t e_status = rd_i32(out, "udp.status");
     int32_t e_resid  = rd_i32(out, "udp.resourceId");
     int32_t e_port   = rd_i32(out, "udp.port");
-    if (e_status != 0) { printf("ERR openUdp failed status=%d\n", e_status); return 1; }
+    if (e_status != 0) {
+        char* msg = NULL;
+        AParcel_readString(out, &msg, str_alloc);
+        printf("ERR openUdp failed status=%d msg=%s\n", e_status, msg ? msg : "(null)");
+        return 1;
+    }
 
     // ---- tx1 allocateSecurityParameterIndex(String dest, int requestedSpi, IBinder b)
     in = NULL; out = NULL;
