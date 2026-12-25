@@ -51,7 +51,9 @@ int main() {
     AParcel *in = NULL, *out = NULL;
 
     // ---- tx3 openUdpEncapsulationSocket(int port, IBinder binder)
-    if (AIBinder_prepareTransaction(g_ipsec, &in) != STATUS_OK) { printf("ERR prep3\n"); return 1; }
+    binder_status_t p3 = AIBinder_prepareTransaction(g_ipsec, &in);
+    printf("prep3 st=%d in=%p token=%p\n", (int)p3, (void*)in, (void*)g_token);
+    if (p3 != STATUS_OK) { printf("ERR prep3\n"); return 1; }
     AParcel_writeString(in, "android.net.IIpSecService", 25);
     AParcel_writeInt32(in, 0);            // port 0 = pick free
     AParcel_writeStrongBinder(in, g_token);
