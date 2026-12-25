@@ -76,14 +76,15 @@ int main() {
     printf("tx3 status=%d\n", st);
     if (st != STATUS_OK || !out) { printf("ERR tx3 transact\n"); return 1; }
     int32_t e_status = rd_i32(out, "udp.status");
-    int32_t e_resid  = rd_i32(out, "udp.resourceId");
-    int32_t e_port   = rd_i32(out, "udp.port");
     if (e_status != 0) {
+        printf("udp status<0, reading exception string...\n");
         char* msg = NULL;
         AParcel_readString(out, &msg, str_alloc);
         printf("ERR openUdp failed status=%d msg=%s\n", e_status, msg ? msg : "(null)");
         return 1;
     }
+    int32_t e_resid  = rd_i32(out, "udp.resourceId");
+    int32_t e_port   = rd_i32(out, "udp.port");
 
     // ---- tx1 allocateSecurityParameterIndex(String dest, int requestedSpi, IBinder b)
     in = NULL; out = NULL;
