@@ -8,9 +8,18 @@
 #include <android/binder_ibinder.h>
 #include <android/binder_parcel.h>
 #include <android/binder_status.h>
+#include <dlfcn.h>
+
+static AIBinder* get_service(const char* name) {
+    void* h = dlopen("libbinder_ndk.so", RTLD_NOW);
+    if (!h) { printf("ERR dlopen binder_ndk: %s\n", dlerror()); return NULL; }
+    typedef AIBinder* (*fn_t)(const char*);
+    fn_t f = (fn_t)dlsym(h, "AServiceManager_getService");
+    if (!f) { printf("ERR dlsym getService\n"); return NULL; }
+    return f(name);
+}
 
 extern "C" {
-AIBinder* AServiceManager_getService(const char* instance);
 binder_status_t AParcel_writeByteArray(AParcel* parcel, const int8_t* array, int32_t length);
 }
 
@@ -31,7 +40,7 @@ static int32_t rd_i32(AParcel* p, const char* tag) {
 }
 
 int main() {
-    g_ipsec = AServiceManager_getService("ipsec");
+    g_ipsec = get_service("ipsec");
     if (!g_ipsec) { printf("ERR no ipsec service\n"); return 1; }
     printf("ipsec service ok\n");
 
