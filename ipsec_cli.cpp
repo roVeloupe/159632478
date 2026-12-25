@@ -21,6 +21,8 @@ static AIBinder* get_service(const char* name) {
 
 extern "C" {
 binder_status_t AParcel_writeByteArray(AParcel* parcel, const int8_t* array, int32_t length);
+bool AIBinder_isRemote(const AIBinder* binder);
+bool AIBinder_isAlive(const AIBinder* binder);
 }
 
 static AIBinder* g_ipsec;
@@ -42,7 +44,7 @@ static int32_t rd_i32(AParcel* p, const char* tag) {
 int main() {
     g_ipsec = get_service("ipsec");
     if (!g_ipsec) { printf("ERR no ipsec service\n"); return 1; }
-    printf("ipsec service ok\n");
+    printf("ipsec service ok remote=%d alive=%d\n", (int)AIBinder_isRemote(g_ipsec), (int)AIBinder_isAlive(g_ipsec));
 
     AIBinder_Class* cls = AIBinder_Class_define("df.token", tok_create, tok_destroy, tok_transact);
     g_token = AIBinder_new(cls, NULL);
