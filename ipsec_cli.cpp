@@ -47,10 +47,11 @@ int main() {
     printf("ipsec service ok remote=%d alive=%d\n", (int)AIBinder_isRemote(g_ipsec), (int)AIBinder_isAlive(g_ipsec));
 
     AIBinder_Class* cls = AIBinder_Class_define("df.token", tok_create, tok_destroy, tok_transact);
+    AIBinder_Class* cls_ipsec = AIBinder_Class_define("android.net.IIpSecService", tok_create, tok_destroy, tok_transact);
     AIBinder* dummy = AIBinder_new(cls, NULL);
     if (!dummy) { printf("ERR token\n"); return 1; }
-    binder_status_t as = AIBinder_associateClass(g_ipsec, cls);
-    printf("cls=%p assoc=%d getcls=%p\n", (void*)cls, (int)as, (void*)AIBinder_getClass(g_ipsec));
+    bool as = AIBinder_associateClass(g_ipsec, cls_ipsec);
+    printf("assoc=%d getcls=%p\n", (int)as, (void*)AIBinder_getClass(g_ipsec));
     g_token = dummy;
 
     AParcel *in = NULL, *out = NULL;
