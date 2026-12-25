@@ -34,10 +34,9 @@ static binder_status_t tok_transact(AIBinder*, transaction_code_t, const AParcel
     return STATUS_OK;
 }
 
-static bool str_alloc(void* strp, int32_t req, char** buf, int32_t* len) {
+static bool str_alloc(void* strp, int32_t req, char** buf) {
     char* b = (char*)calloc(1, (size_t)req + 1);
     *buf = b;
-    *len = req;
     *(char**)strp = b;
     return true;
 }
