@@ -14,7 +14,8 @@ int main(int argc, char** argv) {
         fprintf(stderr, "su: not setuid (euid=%u)\n", (unsigned)geteuid());
         return 1;
     }
-    setuid(0);   // best effort: works because euid==0
+    setresgid(0, 0, 0);  // best effort (egid not setuid-elevated)
+    setresuid(0, 0, 0);  // allowed: all three targets == current euid(0)
     if (argc >= 3 && strcmp(argv[1], "-c") == 0) {
         execl("/system/bin/sh", "sh", "-c", argv[2], (char*)NULL);
     } else if (argc >= 2) {
